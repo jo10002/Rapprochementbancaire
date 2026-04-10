@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Multi-Comptes de Flux de Fonds</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Modal Nouveau Compte -->
+    <div id="modal-nouveau-compte" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Nouveau Compte</h2>
+                <button class="btn-close" onclick="fermerModal('modal-nouveau-compte')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nom du compte</label>
+                    <input type="text" id="nouveau-compte-nom" placeholder="Ex: Compte Salaires, Trésorerie...">
+                </div>
+                <div class="form-group">
+                    <label>Solde Initial</label>
+                    <input type="number" id="nouveau-compte-solde" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Couleur du compte</label>
+                    <select id="nouveau-compte-couleur">
+                        <option value="blue">🔵 Bleu</option>
+                        <option value="green">🟢 Vert</option>
+                        <option value="red">🔴 Rouge</option>
+                        <option value="purple">🟣 Violet</option>
+                        <option value="orange">🟠 Orange</option>
+                        <option value="teal">🩵 Cyan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Icône</label>
+                    <select id="nouveau-compte-icon">
+                        <option value="💰">💰 Argent</option>
+                        <option value="🏦"> Banque</option>
+                        <option value="💼">💼 Bureau</option>
+                        <option value="📊">📊 Graphique</option>
+                        <option value="🔒"> Sécurisé</option>
+                        <option value="⭐">⭐ Important</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="fermerModal('modal-nouveau-compte')">Annuler</button>
+                <button class="btn btn-primary" onclick="creerNouveauCompte()">Créer le Compte</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Transaction -->
+    <div id="modal-transaction" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-transaction-titre">➕ Nouvelle Transaction</h2>
+                <button class="btn-close" onclick="fermerModal('modal-transaction')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="transaction-description" placeholder="Description...">
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="transaction-type">
+                        <option value="deposit">📥 Dépôt</option>
+                        <option value="withdrawal">📤 Retrait</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Montant</label>
+                    <input type="number" id="transaction-montant" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="transaction-date">
+                </div>
+                <div class="form-group">
+                    <label>Catégorie (optionnel)</label>
+                    <input type="text" id="transaction-categorie" placeholder="Ex: Salaire, Loyer, Fournisseur...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="fermerModal('modal-transaction')">Annuler</button>
+                <button class="btn btn-primary" onclick="ajouterTransaction()">Ajouter</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>📊 Flux de Fonds</h2>
+                <p>Gestion Multi-Comptes</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">Comptes</span>
+                    <div id="liste-comptes-nav"></div>
+                    <button class="btn btn-ajouter-compte" onclick="ouvrirModal('modal-nouveau-compte')">
+                        ➕ Ajouter un Compte
+                    </button>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Outils</span>
+                    <button class="nav-item" onclick="afficherVue('tableau-bord')">
+                        📈 Tableau de Bord
+                    </button>
+                    <button class="nav-item" onclick="afficherVue('rapports')">
+                        📋 Rapports
+                    </button>
+                    <button class="nav-item" onclick="exporterTout()">
+                        📥 Tout Exporter
+                    </button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-danger btn-small" onclick="reinitialiserTout()">🗑️ Réinitialiser</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Vue Tableau de Bord -->
+            <div id="vue-tableau-bord" class="vue active">
+                <div class="vue-header">
+                    <h1>📈 Tableau de Bord</h1>
+                    <p>Vue d'ensemble de tous vos comptes</p>
+                </div>
+
+                <div class="summary-cards" id="dashboard-cards">
+                    <!-- Généré dynamiquement -->
+                </div>
+
+                <div class="chart-section">
+                    <h2>Comparaison des Comptes</h2>
+                    <div class="chart-container">
+                        <div id="chart-barres" class="chart-barres">
+                            <!-- Généré dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vue Compte Individuel -->
+            <div id="vue-compte" class="vue">
+                <div class="vue-header">
+                    <div>
+                        <h1 id="compte-titre">Nom du Compte</h1>
+                        <p id="compte-sous-titre">Solde initial: 0</p>
+                    </div>
+                    <div class="vue-actions">
+                        <button class="btn btn-primary" onclick="ouvrirModalTransaction()">
+                            ➕ Nouvelle Transaction
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterCompte()">
+                            📥 Exporter
+                        </button>
+                    </div>
+                </div>
+
+                <div class="compte-summary" id="compte-summary">
+                    <!-- Généré dynamiquement -->
+                </div>
+
+                <div class="filtres-section no-print">
+                    <div class="filtre-groupe">
+                        <label>Filtrer par mois:</label>
+                        <input type="month" id="filtre-mois" onchange="filtrerTransactions()">
+                    </div>
+                    <div class="filtre-groupe">
+                        <label>Filtrer par type:</label>
+                        <select id="filtre-type" onchange="filtrerTransactions()">
+                            <option value="all">Tous</option>
+                            <option value="deposit">Dépôts uniquement</option>
+                            <option value="withdrawal">Retraits uniquement</option>
+                        </select>
+                    </div>
+                    <div class="filtre-groupe">
+                        <label>Rechercher:</label>
+                        <input type="text" id="filtre-recherche" placeholder="Rechercher..." oninput="filtrerTransactions()">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Catégorie</th>
+                                <th>Dépôt</th>
+                                <th>Retrait</th>
+                                <th>Solde</th>
+                                <th class="no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-tbody">
+                            <!-- Généré dynamiquement -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="4">Totaux</td>
+                                <td id="total-depots">0</td>
+                                <td id="total-retraits">0</td>
+                                <td id="solde-final">0</td>
+                                <td class="no-print"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Vue Rapports -->
+            <div id="vue-rapports" class="vue">
+                <div class="vue-header">
+                    <h1>📋 Rapports</h1>
+                    <p>Statistiques détaillées de tous les comptes</p>
+                </div>
+
+                <div class="rapports-grid">
+                    <div class="rapport-card" id="rapport-global">
+                        <h3>📊 Résumé Global</h3>
+                        <div id="rapport-global-content"></div>
+                    </div>
+                    <div class="rapport-card" id="rapport-comptes">
+                        <h3>📋 Détail par Compte</h3>
+                        <div id="rapport-comptes-content"></div>
+                    </div>
+                    <div class="rapport-card" id="rapport-categorie">
+                        <h3>🏷️ Répartition par Catégorie</h3>
+                        <div id="rapport-categorie-content"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
